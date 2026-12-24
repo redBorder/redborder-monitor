@@ -24,6 +24,8 @@ RestrictRealtime=yes
 RestrictSUIDSGID=yes
 CapabilityBoundingSet=
 SystemCallFilter=@system-service
+# mincore is not in @system-service: pcstat (kafka_disk_cached_pages monitor) is killed without it
+SystemCallFilter=mincore
 
 [Install]
 WantedBy=multi-user.target
