@@ -48,7 +48,8 @@ Since the daemon automatically strips comments, you can include inline comments 
     // HTTP Export Configuration
     "http_endpoint": "http://127.0.0.1:8080/metrics",
     "http_timeout": 5,
-    "http_insecure": 0
+    "http_insecure": 0,
+    "http_ca_file": "/etc/redborder/manager-ca.crt" // Only trust these CAs (default: the CAs of the system)
   },
   "sensors": [
     {

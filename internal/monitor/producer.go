@@ -6,12 +6,14 @@ import (
 	"compress/gzip"
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"fmt"
 	"io"
 	"log"
 	"net"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -84,10 +86,7 @@ func NewMetricProducer(config *Config) *MetricProducer {
 
 	// Initialize HTTP Client if endpoint is specified
 	if config.Conf.HttpEndpoint != "" {
-		tlsConfig := &tls.Config{}
-		if config.Conf.HttpInsecure == 1 {
-			tlsConfig.InsecureSkipVerify = true
-		}
+		tlsConfig := httpTLSConfig(&config.Conf)
 
 		maxConns := config.Conf.HttpMaxTotalConnections
 		if maxConns <= 0 {
@@ -127,6 +126,26 @@ func NewMetricProducer(config *Config) *MetricProducer {
 	}
 
 	return p
+}
+
+// httpTLSConfig returns the TLS settings of the HTTP output. If http_ca_file is
+// not valid no CA is trusted, so the connections fail instead of being insecure.
+func httpTLSConfig(conf *Conf) *tls.Config {
+	if conf.HttpInsecure == 1 {
+		return &tls.Config{InsecureSkipVerify: true}
+	}
+	if conf.HttpCAFile == "" {
+		return &tls.Config{}
+	}
+
+	pool := x509.NewCertPool()
+	pem, err := os.ReadFile(conf.HttpCAFile)
+	if err != nil {
+		LogMsg(LogErr, "Failed to read http_ca_file, the HTTP output will not work: %v", err)
+	} else if !pool.AppendCertsFromPEM(pem) {
+		LogMsg(LogErr, "No certificates found in http_ca_file %s, the HTTP output will not work", conf.HttpCAFile)
+	}
+	return &tls.Config{RootCAs: pool}
 }
 
 // Produce sends the metric to all enabled outputs.
@@ -401,6 +420,7 @@ func (p *MetricProducer) UpdateConfig(newConfig *Config) {
 		p.config.Conf.RbHttpMaxMessages != newConfig.Conf.RbHttpMaxMessages ||
 		p.config.Conf.RbHttpFlushTimer != newConfig.Conf.RbHttpFlushTimer ||
 		p.config.Conf.HttpInsecure != newConfig.Conf.HttpInsecure ||
+		p.config.Conf.HttpCAFile != newConfig.Conf.HttpCAFile ||
 		p.config.Conf.HttpMaxTotalConnections != newConfig.Conf.HttpMaxTotalConnections ||
 		p.config.Conf.HttpTimeout != newConfig.Conf.HttpTimeout ||
 		p.config.Conf.HttpConnTimeout != newConfig.Conf.HttpConnTimeout
@@ -449,10 +469,7 @@ func (p *MetricProducer) UpdateConfig(newConfig *Config) {
 		p.httpMode = newConfig.Conf.RbHttpMode
 
 		if newConfig.Conf.HttpEndpoint != "" {
-			tlsConfig := &tls.Config{}
-			if newConfig.Conf.HttpInsecure == 1 {
-				tlsConfig.InsecureSkipVerify = true
-			}
+			tlsConfig := httpTLSConfig(&newConfig.Conf)
 			maxConns := newConfig.Conf.HttpMaxTotalConnections
 			if maxConns <= 0 {
 				maxConns = 100
