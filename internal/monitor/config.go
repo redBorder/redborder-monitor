@@ -27,6 +27,7 @@ type Conf struct {
 	HttpConnTimeout         int                    `json:"http_connttimeout"`
 	HttpVerbose             int                    `json:"http_verbose"`
 	HttpInsecure            int                    `json:"http_insecure"`
+	HttpCAFile              string                 `json:"http_ca_file"`
 	RbHttpMaxMessages       int                    `json:"rb_http_max_messages"`
 	RbHttpFlushTimer        int                    `json:"rb_http_flush_timer"`
 	RbHttpMode              string                 `json:"rb_http_mode"`

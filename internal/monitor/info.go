@@ -37,6 +37,7 @@ func PrintInfo(w io.Writer) {
 	fmt.Fprintln(w, "   - http_connttimeout (int): HTTP connection timeout in seconds")
 	fmt.Fprintln(w, "   - http_verbose (int): HTTP verbose logging (0/1)")
 	fmt.Fprintln(w, "   - http_insecure (int): HTTP insecure TLS skip verification (0/1)")
+	fmt.Fprintln(w, "   - http_ca_file (string): PEM file with the only CAs trusted for http_endpoint (default: the CAs of the system)")
 	fmt.Fprintln(w, "   - rb_http_max_messages (int): Max messages per HTTP post batch")
 	fmt.Fprintln(w, "   - rb_http_flush_timer (int, default 1): Max seconds before flushing buffered HTTP batch")
 	fmt.Fprintln(w, "   - rb_http_mode (string): HTTP post format/mode")
